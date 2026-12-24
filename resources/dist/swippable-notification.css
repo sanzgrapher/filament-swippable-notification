@@ -1,61 +1,27 @@
-/* Swippable Notification Styles - Works for both popup and database notifications */
+/*
+ * Swippable Notification styles, for toast and database notifications.
+ *
+ * Do not set `transition` here. Filament passes the notification's own easing to
+ * `element.animate()`, which throws when the computed value is a list of easings.
+ */
 
-/* Toast Notifications */
-.fi-no-notification {
-  position: relative;
-  user-select: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  touch-action: pan-y;
-  cursor: grab;
-}
-
-.fi-no-notification:active {
-  cursor: grabbing;
-}
-
-/* Database Notifications (in modal) */
+.fi-no-notification,
 [x-data*="notificationComponent"] {
   position: relative;
   user-select: none;
   -webkit-user-select: none;
-  -moz-user-select: none;
+  /* The browser keeps vertical scrolling; horizontal movement is a swipe. */
   touch-action: pan-y;
   cursor: grab;
 }
 
-[x-data*="notificationComponent"]:active {
-  cursor: grabbing;
-}
-
-/* Dragging state for both types */
 .fi-no-notification.swippable-notification-dragging,
 [x-data*="notificationComponent"].swippable-notification-dragging {
   cursor: grabbing;
   z-index: 50;
 }
 
-/* Closing animation for both types */
 .fi-no-notification.swippable-notification-closing,
 [x-data*="notificationComponent"].swippable-notification-closing {
-  animation: slideOutNotification 0.3s ease forwards;
+  pointer-events: none;
 }
-
-@keyframes slideOutNotification {
-  from {
-    transform: translateX(0);
-    opacity: 1;
-  }
-  to {
-    transform: translateX(110%);
-    opacity: 0;
-  }
-}
-
-/*
- * No transition of its own on a notification at rest. The package's rule here (transform and opacity, each with its
- * own easing) replaced Filament's transition. Filament's script moves an older toast aside for a newer one with the
- * toast's own easing, and the browser refuses a pair of easings, so every second toast on screen threw a script error
- * and the older one jumped. The return after a swipe that was let go does not need the rule: the script sets that
- * transition on the element itself.
- */
