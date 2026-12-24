@@ -16,11 +16,19 @@ A Filament package that adds swipe-to-close functionality to **all Filament noti
 - Smooth animations and transitions
 - Non-intrusive - respects existing Filament styling
 
+## Requirements
+
+- PHP 8.2 or newer
+- Filament 4 or 5
+
 ## Installation
 
 ```bash
 composer require sanzgrapher/swippable-notification
+php artisan filament:assets
 ```
+
+New Filament apps run `filament:upgrade` after every Composer update, which publishes the assets for you.
 
 ## Usage
 
@@ -80,15 +88,10 @@ Notification::make()
 
 ## How It Works
 
-The package automatically:
-
-1. Detects all Filament notification elements (`.fi-no-notification` for popups)
-2. Detects database notifications inside modals (`[x-data*="notificationComponent"]`)
-3. Attaches touch and mouse event listeners
-4. Tracks swipe/drag distance in real-time with visual cursor feedback
-5. Closes notifications when swiped > 80px
-6. Monitors for dynamically added notifications
-7. Applies smooth animations during the swipe
+1. One set of pointer listeners on the page handles mouse, touch and pen, for toasts and database notifications.
+2. Notifications added later and pages opened in SPA mode work without any setup.
+3. A horizontal movement is a swipe. A vertical movement still scrolls the list.
+4. Past 80px, the notification slides out and is closed through Filament, so database notifications are deleted too.
 
 ## How to Swipe
 
@@ -114,25 +117,6 @@ The package automatically:
 - **Dragging class**: `.swippable-notification-dragging` applied to element
 - **Closing class**: `.swippable-notification-closing` applied to element
 
-## Customization
-
-### Adjust Swipe Sensitivity
-
-To change the swipe threshold, edit `init-swippable.js`:
-
-```javascript
-threshold: 80,  // pixels needed to trigger close (increase for less sensitive)
-```
-
-### Opacity Fade Speed
-
-Adjust how quickly the notification fades while dragging:
-
-```javascript
-this.el.style.opacity = `${Math.max(0, 1 - Math.abs(this.currentX) / 300)}`;
-// Adjust 300 for different fade speeds
-```
-
 ## Browser Support
 
 - Chrome/Edge (latest)
@@ -145,13 +129,13 @@ this.el.style.opacity = `${Math.max(0, 1 - Math.abs(this.currentX) / 300)}`;
 ### Notifications aren't swiping
 
 1. Clear your browser cache
-2. Make sure the plugin is registered in your `PanelProvider`
+2. Run `php artisan filament:assets`, and make sure the plugin is registered in your `PanelProvider`
 3. Check that JavaScript is enabled
 4. Verify notifications are rendering with correct Filament classes
 
 ### Database notifications not swiping
 
-Make sure you're using Filament's `DatabaseNotification` class, not Laravel's standard notifications.
+Make sure the panel has `->databaseNotifications()` and that you send them with `sendToDatabase()`.
 
 ### Cursor not changing to grab
 
@@ -178,13 +162,12 @@ Notification::make()
 ### Database Notification (Swipeable)
 
 ```php
-use Filament\Notifications\DatabaseNotification;
+use Filament\Notifications\Notification;
 
-DatabaseNotification::create([
-    'user_id' => auth()->id(),
-    'title' => 'New Message',
-    'body' => 'You have received a new message.',
-]);
+Notification::make()
+    ->title('New Message')
+    ->body('You have received a new message.')
+    ->sendToDatabase(auth()->user());
 ```
 
 Both will have swipe-to-close functionality automatically!
